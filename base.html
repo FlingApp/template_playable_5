@@ -210,22 +210,25 @@
 
     .sensitive-hand{
       position: absolute;
-      right: -46px;
+      /* Target "tap" point: 7th of 8 blocks => center at 6.5/8 = 81.25% */
+      left: calc(100% * 6.5 / 8);
       top: 50%;
       width: 122px;
       height: auto;
       user-select: none;
       -webkit-user-drag: none;
       pointer-events: none;
-      transform-origin: 35% 30%;
+      /* Transform origin near the fingertip for nicer motion */
+      transform-origin: 22% 6%;
       animation: handInvite 2s ease-in-out infinite;
-      transform: translate(0, -35%);
+      /* Anchor the fingertip to the target point */
+      transform: translate(-22%, -6%);
     }
 
     @keyframes handInvite{
-      0%   { transform: translate(0, -35%); }
-      50%  { transform: translate(25px, calc(-35% + 50px)); }
-      100% { transform: translate(0, -35%); }
+      0%   { transform: translate(-22%, -6%); }
+      50%  { transform: translate(calc(-22% + 25px), calc(-6% + 50px)); }
+      100% { transform: translate(-22%, -6%); }
     }
 
     /* Sensitive overlay — landscape redesign (eye+title left, text+button right) */
@@ -285,8 +288,8 @@
         width: min(360px, 100%);
       }
       .sensitive-hand{
-        right: -44px;
         top: 50%;
+        left: calc(100% * 6.5 / 8);
         width: min(120px, 18vh);
       }
     }
