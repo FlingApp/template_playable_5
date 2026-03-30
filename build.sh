@@ -84,8 +84,11 @@ build_one() {
   logo_b64=$(image_to_base64 "$RESOURCES/logo.png")
   banner_b64=$(image_to_base64 "$RESOURCES/banner.png")
   bg_b64=$(image_to_base64 "$RESOURCES/bg_image.png")
+  local censored_b64 hand_b64
+  censored_b64=$(image_to_base64 "$RESOURCES/censored_content.png")
+  hand_b64=$(image_to_base64 "$RESOURCES/hand.png")
 
-  local logo_data banner_data bg_data
+  local logo_data banner_data bg_data censored_data hand_data
   if [[ -n "$logo_b64" ]]; then
     logo_data="data:image/png;base64,${logo_b64}"
   else
@@ -101,11 +104,23 @@ build_one() {
   else
     bg_data="{{BG_IMAGE_BASE64}}"
   fi
+  if [[ -n "$censored_b64" ]]; then
+    censored_data="data:image/png;base64,${censored_b64}"
+  else
+    censored_data="resources/censored_content.png"
+  fi
+  if [[ -n "$hand_b64" ]]; then
+    hand_data="data:image/png;base64,${hand_b64}"
+  else
+    hand_data="resources/hand.png"
+  fi
 
   # Все подставляемые данные пишем в файлы (многострочные/большие ломают -v)
   printf '%s' "$logo_data" > "$tmpdir/logo_data.txt"
   printf '%s' "$banner_data" > "$tmpdir/banner_data.txt"
   printf '%s' "$bg_data" > "$tmpdir/bg_data.txt"
+  printf '%s' "$censored_data" > "$tmpdir/censored_data.txt"
+  printf '%s' "$hand_data" > "$tmpdir/hand_data.txt"
   printf '%s' "$body" > "$tmpdir/body.txt"
   printf '%s' "$google_play_url" > "$tmpdir/google_play_url.txt"
   printf '%s' "$appstore_url" > "$tmpdir/appstore_url.txt"
@@ -118,6 +133,7 @@ build_one() {
   BEGIN {
     base_styles = ""; base_body = ""; body = ""
     logo_data = ""; banner_data = ""; bg_data = ""
+    censored_data = ""; hand_data = ""
     google_play_url = ""; appstore_url = ""
     f = tmpdir "/base_styles_wrapped.txt"
     while ((getline < f) > 0) base_styles = base_styles $0 "\n"
@@ -143,6 +159,12 @@ build_one() {
     f = tmpdir "/bg_data.txt"
     while ((getline < f) > 0) bg_data = bg_data $0
     close(f)
+    f = tmpdir "/censored_data.txt"
+    while ((getline < f) > 0) censored_data = censored_data $0
+    close(f)
+    f = tmpdir "/hand_data.txt"
+    while ((getline < f) > 0) hand_data = hand_data $0
+    close(f)
   }
   {
     gsub(/\{\{BASE_STYLES\}\}/, base_styles)
@@ -154,6 +176,8 @@ build_one() {
     gsub(/\{\{LOGO_BASE64\}\}/, logo_data)
     gsub(/\{\{BANNER_BASE64\}\}/, banner_data)
     gsub(/\{\{BG_IMAGE_BASE64\}\}/, bg_data)
+    gsub(/\{\{CENSORED_CONTENT_IMG\}\}/, censored_data)
+    gsub(/\{\{HAND_IMG\}\}/, hand_data)
     print
   }' "$template_path" > "$output_file"
 

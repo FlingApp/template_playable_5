@@ -12,6 +12,9 @@
       line-height:1.6;
       position: relative;
     }
+    .container{
+      transition: filter .1s ease, transform .1s ease;
+    }
     /* Фон страницы: картинка scaleAspectFill (cover + center) в портрете и ландшафте */
     body::before {
       content: '';
@@ -25,6 +28,7 @@
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
+      transition: filter .1s ease;
     }
 
     /* Градиенты-шапка и футер: чёрный → прозрачный, 100pt, на весь экран */
@@ -110,6 +114,182 @@
     .landscape-stack { display: none; }
     /* Копия стрелок для ландшафта — в портрете скрыта */
     .scroll-indicator-landscape { display: none; }
+
+    /* =========================================
+       Sensitive Content overlay
+       ========================================= */
+    body.sensitive-active .container{
+      /* Визуальный бэк-замыл под заглушкой */
+      filter: blur(10px);
+      transform: scale(1.02);
+    }
+    body.sensitive-active::before{
+      /* Размытие фоновой картинки */
+      filter: blur(10px);
+    }
+    .sensitive-overlay{
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 22px;
+      text-align: center;
+
+      /* Лёгкая затемняющая плашка + блюр снизу (если поддерживается) */
+      background: rgba(0,0,0,0.25);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+
+      /* Fade-out на исчезновение */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .1s ease;
+      will-change: opacity;
+    }
+    body.sensitive-active .sensitive-overlay{
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sensitive-card{
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 22px 18px;
+    }
+    .sensitive-eye{
+      width: 142px;
+      height: auto;
+      margin-bottom: 2px;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .sensitive-title{
+      font-size: clamp(34px, 7vw, 46px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+      margin-top: 2px;
+    }
+    .sensitive-description{
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      max-width: 320px;
+      margin-top: 2px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.35);
+    }
+    .sensitive-button{
+      pointer-events: auto;
+      margin-top: 8px;
+      width: min(340px, 100%);
+      padding: 16px 0;
+      border: none;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #fff;
+      background: #5eb3f6;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: background-color .3s;
+      outline: none;
+      text-align: center;
+    }
+    .sensitive-button:active{ background: rgba(94,179,246,0.85) }
+
+    .sensitive-cta-wrap{
+      position: relative;
+      width: min(340px, 100%);
+      display: grid;
+      place-items: center;
+    }
+
+    .sensitive-hand{
+      position: absolute;
+      right: -46px;
+      top: 50%;
+      width: 122px;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
+      transform-origin: 35% 30%;
+      animation: handInvite 2s ease-in-out infinite;
+      transform: translate(0, -35%);
+    }
+
+    @keyframes handInvite{
+      0%   { transform: translate(0, -35%); }
+      50%  { transform: translate(25px, calc(-35% + 50px)); }
+      100% { transform: translate(0, -35%); }
+    }
+
+    /* Sensitive overlay — landscape redesign (eye+title left, text+button right) */
+    @media(orientation:landscape){
+      .sensitive-overlay{
+        padding: 18px 22px;
+        text-align: center;
+      }
+      .sensitive-card{
+        max-width: 760px;
+        padding: 18px 18px;
+        display: grid;
+        grid-template-columns: minmax(220px, 0.9fr) minmax(260px, 1.1fr);
+        grid-template-rows: 1fr;
+        column-gap: 28px;
+        align-items: stretch;
+        justify-items: center;
+      }
+      .sensitive-left{
+        grid-column: 1;
+        grid-row: 1;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .sensitive-right{
+        grid-column: 2;
+        grid-row: 1;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center; /* вертикально по центру правой половины */
+        gap: 20px;
+      }
+      .sensitive-eye{
+        width: min(150px, 22vh);
+        height: auto;
+        margin: 0;
+      }
+      .sensitive-title{
+        margin: 0;
+      }
+      .sensitive-description{
+        margin: 0;
+        max-width: 360px;
+        text-align: center;
+      }
+      .sensitive-button{
+        margin: 0;
+        width: min(360px, 100%);
+      }
+      .sensitive-cta-wrap{
+        width: min(360px, 100%);
+      }
+      .sensitive-hand{
+        right: -44px;
+        top: 50%;
+        width: min(120px, 18vh);
+      }
+    }
     
     /* Обёртка для кнопки и стрелки */
     .button-wrapper {
@@ -194,7 +374,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 20px;
+        gap: 12px;
         width: 100%;
         max-width: min(30vw, calc(100vh - 120px));
       }
@@ -203,11 +383,12 @@
         flex-shrink: 0;
       }
       .landscape-stack .app-icon img {
-        height: 60px;
+        height: 54px;
         width: auto;
       }
       .landscape-stack .story-cover {
-        width: min(30vw, calc(100vh - 200px));
+        /* Чуть уменьшаем квадрат баннера, чтобы стек стабильно влезал по высоте */
+        width: min(30vw, calc(100vh - 230px));
         max-width: 393px;
         aspect-ratio: 1 / 1;
         height: auto;
@@ -270,7 +451,7 @@
     }
   </style>
 </head>
-<body>
+<body class="sensitive-active">
   <div class="container" style="--banner-url: url({{BANNER_BASE64}})">
     <!-- Градиенты шапка/футер — слой между контентом и лого/кнопкой/стрелками -->
     <div class="gradient-overlay gradient-overlay-top" aria-hidden="true"></div>
@@ -317,6 +498,23 @@
       <div class="arrow-segment segment-1"></div>
       <div class="arrow-segment segment-2"></div>
       <div class="arrow-segment segment-3"></div>
+    </div>
+  </div>
+
+  <!-- Заглушка Sensitive Content -->
+  <div class="sensitive-overlay" id="sensitiveOverlay" role="dialog" aria-modal="true" aria-label="Sensitive Content">
+    <div class="sensitive-card">
+      <div class="sensitive-left">
+        <img class="sensitive-eye" src="{{CENSORED_CONTENT_IMG}}" alt="Sensitive content">
+        <div class="sensitive-title">Sensitive Content</div>
+      </div>
+      <div class="sensitive-right">
+        <div class="sensitive-description">This page contains sensitive content which some people may find offensive or disturbing</div>
+        <div class="sensitive-cta-wrap">
+          <button type="button" id="sensitive-dismiss" class="sensitive-button">TAP TO SEE MORE</button>
+          <img class="sensitive-hand" src="{{HAND_IMG}}" alt="" aria-hidden="true">
+        </div>
+      </div>
     </div>
   </div>
 
@@ -406,6 +604,22 @@
         }));
       });
     });
+
+    // ==========================================
+    // СКРИПТ 3: Sensitive Content overlay
+    // ==========================================
+    (function () {
+      // Важно: build.sh вырезает строку с <body ...> из base.html,
+      // поэтому класс на body выставляем явно при загрузке.
+      document.body.classList.add('sensitive-active');
+
+      var dismissBtn = document.getElementById('sensitive-dismiss');
+      if (!dismissBtn) return;
+      dismissBtn.addEventListener('click', function () {
+        // Снимаем класс сразу: fade управляется transition-ом по opacity (0.1s).
+        document.body.classList.remove('sensitive-active');
+      });
+    })();
   </script>
 </body>
 </html>
