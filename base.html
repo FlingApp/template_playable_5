@@ -152,6 +152,10 @@
       opacity: 1;
       pointer-events: auto;
     }
+    /* Дочерний pointer-events:auto иначе ловит клики при opacity:0 у оверлея */
+    body.sensitive-active .sensitive-button{
+      pointer-events: auto;
+    }
     .sensitive-card{
       width: 100%;
       max-width: 380px;
@@ -184,7 +188,7 @@
       text-shadow: 0 2px 10px rgba(0,0,0,0.35);
     }
     .sensitive-button{
-      pointer-events: auto;
+      pointer-events: none;
       margin-top: 8px;
       width: min(340px, 100%);
       padding: 16px 0;

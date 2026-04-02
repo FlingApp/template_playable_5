@@ -82,8 +82,8 @@ build_one() {
 
   local logo_b64 banner_b64 bg_b64
   logo_b64=$(image_to_base64 "$RESOURCES/logo.png")
-  banner_b64=$(image_to_base64 "$RESOURCES/banner.png")
-  bg_b64=$(image_to_base64 "$RESOURCES/bg_image.png")
+  banner_b64=$(image_to_base64 "$RESOURCES/banner.jpg")
+  bg_b64=$(image_to_base64 "$RESOURCES/bg_image.jpg")
   local censored_b64 hand_b64
   censored_b64=$(image_to_base64 "$RESOURCES/censored_content.png")
   hand_b64=$(image_to_base64 "$RESOURCES/hand.png")
